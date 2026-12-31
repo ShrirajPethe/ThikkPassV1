@@ -196,6 +196,8 @@
             transition: transform 1s ease-in-out;
         }
 
+        #version-2:target { display: block !important; }
+
         #coloredPassword {
             color: var(--bs-body-color);
             /* background-color: var(--bs-body-bg); */
@@ -299,11 +301,18 @@
 
             <div class="card-footer ">
 
-                <div class="card-body" id="colorCon">
-                    <div class="input-group">
+                <div class="card-body" id="colorCon" hidden>
+                    <div class="Centered2Cols">
+                        <div class="lead">Color-coded password</div>
+                        <button class="btn btn-outline-info" type="button" id="showColors"
+                            aria-expanded="false" aria-controls="colorPreview">Show Password</button>
+                    </div>
+                    <div id="colorPreview" hidden>
+                    <div class="input-group mt-3">
                         <!--  teko-light-->
                             <!-- user-select-all -->
                         <div id="coloredPassword" style="background-color: #E9ECEF;" class="courier-prime-bold form-control user-select-none display-6" placeholder=""></div>
+                    </div>
                     </div>
                 </div>
                 <div class="px-3 pb-3 Centered2Cols" id="toggleHolder">
@@ -319,6 +328,12 @@
                     </div>
                 </div>
             </div>
+            <footer class="card-footer text-center small text-body-secondary">
+                Advanced strength estimates by <a href="https://github.com/dropbox/zxcvbn" rel="noreferrer">zxcvbn</a>.
+                <br>This page was made in July 2024.
+                <a href="#version-2">Learn more about Version 2</a>
+                <div id="version-2" hidden>Version 2 is in development. More information coming soon.</div>
+            </footer>
         </div>
     </div>
 
@@ -342,6 +357,52 @@
         let combinedScore = 0;          // combinedScore = 0;
 
         let timeout = null;
+
+        const preview = document.getElementById('colorPreview');
+        const reveal = document.getElementById('showColors');
+
+        function hideColors() {
+            preview.hidden = true;
+            document.getElementById('coloredPassword').replaceChildren();
+            reveal.textContent = 'Show Password';
+            reveal.setAttribute('aria-expanded', 'false');
+        }
+
+        passwordInput.addEventListener('input', hideColors);
+        window.addEventListener('pagehide', hideColors);
+        reveal.addEventListener('click', () => {
+            if (!preview.hidden || !passwordInput.value) return hideColors();
+            preview.hidden = false;
+            reveal.textContent = 'Hide Password';
+            reveal.setAttribute('aria-expanded', 'true');
+            const coloredPassword = passwordInput.value;
+            const coloredPasswordDiv = document.getElementById('coloredPassword');
+
+            if (coloredPasswordDiv) {
+                coloredPasswordDiv.innerHTML = '';
+                
+                for (let char of coloredPassword) {
+                    const span = document.createElement('span');
+                    if (/[a-z]/.test(char)) {
+                        span.className = 'lowercase xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
+                    } else if (/[A-Z]/.test(char)) {
+                        span.className = 'uppercase xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
+                    } else if (/[0-9]/.test(char)) {
+                        span.className = 'digit xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
+                    } else {
+                        span.className = 'symbol xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
+                        if (char == ' ') {
+                            void 0;
+                            char = '_';
+                            span.className = 'space xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
+                        }
+                    }
+                    span.textContent = char;
+                    coloredPasswordDiv.appendChild(span);
+                }
+                adjustFontSize();
+            }
+        });
 
         passwordInput.addEventListener('keyup', function (e) {
             clearTimeout(timeout);
@@ -1059,33 +1120,6 @@
 
 
             //////////////////////////////////////////////////////  COLOR FANCY PSS
-            const coloredPassword = result.password;
-            const coloredPasswordDiv = document.getElementById('coloredPassword');
-
-            if (coloredPasswordDiv) {
-                coloredPasswordDiv.innerHTML = '';
-                
-                for (let char of coloredPassword) {
-                    const span = document.createElement('span');
-                    if (/[a-z]/.test(char)) {
-                        span.className = 'lowercase xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
-                    } else if (/[A-Z]/.test(char)) {
-                        span.className = 'uppercase xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
-                    } else if (/[0-9]/.test(char)) {
-                        span.className = 'digit xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
-                    } else {
-                        span.className = 'symbol xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
-                        if (char == ' ') {
-                            void 0;
-                            char = '_';
-                            span.className = 'space xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
-                        }
-                    }
-                    span.textContent = char;
-                    coloredPasswordDiv.appendChild(span);
-                }
-                adjustFontSize();
-            }
             //////////////////////////////////////////////////////  COLOR FANCY PSS
 
             if (passIsMT) {
@@ -1298,6 +1332,7 @@
             const passwordInput = document.getElementById('password');
             // passwordInput.value = '';
 
+            hideColors();
             passwordInput.value = '';
             passwordInput.classList.remove('visible');  // DO OPPOSITIE
 
