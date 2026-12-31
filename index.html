@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ThikkPass — Password strength checker</title>
+<style>
+html,body{background:var(--bg,#090b10);color:var(--ink,#fafafa);margin:0;font:17px Arial,sans-serif}
+body{width:min(88%,1340px);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{height:11svh;min-height:68px}
+header{border-bottom:1px solid #8886}
+strong{font-size:23px;letter-spacing:-1px}
+b,small,a,button{color:var(--accent,#adff63)}
+small,footer,label,select,button{font:13px monospace}
+main{min-height:77svh;display:grid;grid-template-columns:48% 52%;align-items:center}
+h1{font-size:clamp(54px,6.6vw,110px);letter-spacing:-.075em;line-height:.94;margin:30px 0 44px}
+input,select,button{background:transparent;color:inherit;border:0;padding:12px;min-width:0}
+select,button{cursor:pointer;border:1px solid #8888;border-radius:30px}
+option{color:black;background:white}
+input{flex:1;font-size:21px;padding:18px 0}
+.row{border-bottom:1px solid #888;margin:6px 0 16px}
+#meter{height:5px;background:linear-gradient(to right,var(--accent,#adff63) var(--level,0%),#8885 0);mask:repeating-linear-gradient(90deg,black 0 19%,transparent 19% 20%)}
+p{min-height:3.5em;line-height:1.45;font-size:15px}
+canvas{width:100%;aspect-ratio:1}
+footer{border-top:1px solid #8886}
+article{max-width:670px;margin:8vh auto 20vh;line-height:1.6}
+td,th{text-align:left;padding:10px;border-bottom:1px solid #8885}
+table{width:100%}
+@media(max-width:760px){main{display:flex;flex-direction:column-reverse;align-items:stretch}canvas{width:min(100%,32svh);align-self:center}h1{margin:15px 0 26px}footer{font-size:11px}select{max-width:47vw}}
+</style>
+<header><strong><b>///</b> ThikkPass</strong><select aria-label="Visual style" id="theme"></select></header>
+<main><section>
+<small>01 / PASSWORD STRENGTH</small>
+<h1>How strong<br>is yours<b>?</b></h1>
+<label for="entry">Try a sample password</label>
+<div class="row"><input id="entry" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Type to check"><button id="clear">Clear</button></div>
+<div id="meter"></div><p id="status" aria-live="polite"></p>
+</section><canvas width="960" height="960" aria-hidden="true"></canvas></main>
+<footer><span>LOCAL ONLY / ZXCVBN 4.4.2</span><a href="#study">Runtime study ↓</a></footer>
+<article id="study"><small>02 / PERFORMANCE</small><h2>How long does one check take?</h2>
+On this machine, doubling input length from 32 to 64 characters raised median evaluation time about 4.4×. At 64 characters, 5% of calls took roughly 25 ms or longer.
+<table><tr><th>Characters</th><th>Median (ms)</th><th>95th (ms)</th></tr>
+<tr><td>8<td>0.172<td>0.598<tr><td>16<td>0.567<td>1.321<tr><td>32<td>2.319<td>6.498<tr><td>64<td>10.226<td>25.475</table>
+<h3>Method and limits</h3>
+200 calls per length after 20 warm-ups each, rotating order. Seeded lowercase ASCII samples, nearest-rank percentiles. Windows, i9-13900H, Node 24.22.1. Timings exclude startup, sample generation and rendering. This single run measures library latency only. Browser performance and other input distributions may differ. The study does not assess score accuracy.<br><br>
+<a href="times.csv" download>Download 800 timings</a> · <a href="#">Back to checker ↑</a></article>
+<script src="zxcvbn.js"></script><script src="app.js"></script></html>
