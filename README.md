@@ -1,15 +1,7 @@
 # ThikkPass V1
 
-Open index.html directly in Chrome. No build or server required. Use invented examples. The page keeps inputs in the tab and has no analytics. Browser extensions and password managers are outside its control. Above 100 UTF-16 units the checker declines to score the input.
+Open index.html in a browser. This is the original password_checker -LATEST2.html checker with the bundled zxcvbn path corrected and console debugging disabled. The original page loads Bootstrap, icons and fonts from external hosts. Use invented examples only.
 
-This standalone implementation follows the g prototype, correcting the dependency path and displaying the native ordinal score. Archived experiments are excluded. The 16 scenes interpret the bundled MotionSites reference index through procedural geometry and color on one layout. Move the pointer over the sculpture or enable reduced motion to freeze it.
+Type a sample and pause for the score. Clear the field with the keyboard to reset both meters. The simple and combined scores are custom heuristics. Only the advanced 0–4 score comes directly from zxcvbn.
 
-## Runtime study
-
-See the study below the checker. Run node benchmark.cjs to replace results.json and times.csv with a fresh measurement. The article preserves the original run. The CSV contains zero-based round, input length and elapsed milliseconds. The deterministic generator starts at 2718. Wall-clock times vary between runs. No human inputs were collected. The measured latency at 64 characters warrants separate testing on slower devices before assuming synchronous checks are smooth.
-
-[Upstream performance notes](https://github.com/dropbox/zxcvbn#performance). LICENSE.txt covers the bundled zxcvbn 4.4.2 distribution.
-
-## Verification
-
-With Python Playwright and Chrome installed, run python test.py for local-file smoke tests and a desktop capture.
+LICENSE.txt covers zxcvbn 4.4.2. The earlier v1.0.0 tag contains the dynamic prototype. Use main or v1.0.1 for the classic checker.

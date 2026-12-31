@@ -1,47 +1,1352 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>ThikkPass — Password strength checker</title>
-<style>
-html,body{background:var(--bg,#090b10);color:var(--ink,#fafafa);margin:0;font:17px Arial,sans-serif}
-body{width:min(88%,1340px);margin:auto}
-header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header,footer{height:11svh;min-height:68px}
-header{border-bottom:1px solid #8886}
-strong{font-size:23px;letter-spacing:-1px}
-b,small,a,button{color:var(--accent,#adff63)}
-small,footer,label,select,button{font:13px monospace}
-main{min-height:77svh;display:grid;grid-template-columns:48% 52%;align-items:center}
-h1{font-size:clamp(54px,6.6vw,110px);letter-spacing:-.075em;line-height:.94;margin:30px 0 44px}
-input,select,button{background:transparent;color:inherit;border:0;padding:12px;min-width:0}
-select,button{cursor:pointer;border:1px solid #8888;border-radius:30px}
-option{color:black;background:white}
-input{flex:1;font-size:21px;padding:18px 0}
-.row{border-bottom:1px solid #888;margin:6px 0 16px}
-#meter{height:5px;background:linear-gradient(to right,var(--accent,#adff63) var(--level,0%),#8885 0);mask:repeating-linear-gradient(90deg,black 0 19%,transparent 19% 20%)}
-p{min-height:3.5em;line-height:1.45;font-size:15px}
-canvas{width:100%;aspect-ratio:1}
-footer{border-top:1px solid #8886}
-article{max-width:670px;margin:8vh auto 20vh;line-height:1.6}
-td,th{text-align:left;padding:10px;border-bottom:1px solid #8885}
-table{width:100%}
-@media(max-width:760px){main{display:flex;flex-direction:column-reverse;align-items:stretch}canvas{width:min(100%,32svh);align-self:center}h1{margin:15px 0 26px}footer{font-size:11px}select{max-width:47vw}}
-</style>
-<header><strong><b>///</b> ThikkPass</strong><select aria-label="Visual style" id="theme"></select></header>
-<main><section>
-<small>01 / PASSWORD STRENGTH</small>
-<h1>How strong<br>is yours<b>?</b></h1>
-<label for="entry">Try a sample password</label>
-<div class="row"><input id="entry" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Type to check"><button id="clear">Clear</button></div>
-<div id="meter"></div><p id="status" aria-live="polite"></p>
-</section><canvas width="960" height="960" aria-hidden="true"></canvas></main>
-<footer><span>LOCAL ONLY / ZXCVBN 4.4.2</span><a href="#study">Runtime study ↓</a></footer>
-<article id="study"><small>02 / PERFORMANCE</small><h2>How long does one check take?</h2>
-On this machine, doubling input length from 32 to 64 characters raised median evaluation time about 4.4×. At 64 characters, 5% of calls took roughly 25 ms or longer.
-<table><tr><th>Characters</th><th>Median (ms)</th><th>95th (ms)</th></tr>
-<tr><td>8<td>0.172<td>0.598<tr><td>16<td>0.567<td>1.321<tr><td>32<td>2.319<td>6.498<tr><td>64<td>10.226<td>25.475</table>
-<h3>Method and limits</h3>
-200 calls per length after 20 warm-ups each, rotating order. Seeded lowercase ASCII samples, nearest-rank percentiles. Windows, i9-13900H, Node 24.22.1. Timings exclude startup, sample generation and rendering. This single run measures library latency only. Browser performance and other input distributions may differ. The study does not assess score accuracy.<br><br>
-<a href="times.csv" download>Download 800 timings</a> · <a href="#">Back to checker ↑</a></article>
-<script src="zxcvbn.js"></script><script src="app.js"></script></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Bundle JS (includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Cutive+Mono&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@300..700&display=swap" rel="stylesheet">
+
+
+    <title>Password Strength Checker</title>
+    <style>
+        body {
+            text-align: center;
+        }
+
+        .xMarTiny {
+            margin-left: .10rem;
+            margin-right: .10rem;
+        }
+
+        a {
+            color: rgba( var(--bs-link-opacity, 1))
+        }
+        /* a {
+            color: rgba(var(--bs-info-rgb), var(--bs-link-opacity, 1))
+        } */
+
+        .container-md {
+            padding: 4%;
+        }
+
+        .list-group list-group-flush {
+            padding-left: 1rem;
+            padding-right: 1rem;
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .card {
+            margin: auto;
+        }
+
+        /* [class^="col"],.bd-example-cols [class^="col"]>*,.bd-example-cssgrid [class*="grid"]>* { */
+        /* .test-row {
+            padding-top: .50rem;
+            padding-bottom: .50rem; */
+            /* background-color: rgba(var(), 0.15);
+            border: 1px solid rgba(var(), 0.3) */
+        /* } */
+                    /* background-color: rgba(var(--bd-violet-rgb), 0.15); */
+                    /* border: 1px solid rgba(var(--bd-violet-rgb), 0.3) */
+
+        #recommendation,
+        #zrecommendation,
+        #zecommendation {
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        .Centered2Cols {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        .noLeadBoldText {
+            font-weight: 700 !important;
+        }
+
+        .tmarklowercase{
+            margin-left: -0.15rem;
+            margin-right: -0.15rem;
+            /* background-color: var(--bs-highlight-bg); */
+            background-color: #e5ffcd;
+        }
+
+        .tmarkuppercase{
+            margin-left: -0.15rem;
+            margin-right: -0.15rem;
+            /* background-color: var(--bs-highlight-bg); */
+            background-color: #cddfff;
+        }
+
+        .tmarkdigit{
+            margin-left: -0.15rem;
+            margin-right: -0.15rem;
+            /* background-color: var(--bs-highlight-bg); */
+            background-color: #fff6cd;
+        }
+
+        .tmarksymbol{
+            margin-left: -0.15rem;
+            margin-right: -0.15rem;
+            /* background-color: var(--bs-highlight-bg); */
+            background-color: #ffcdcd;
+        }
+        
+        .lowercase {
+            color: green;
+        }
+
+        .uppercase {
+            color: blue;
+        }
+
+        .digit {
+            color: orange;
+        }
+
+        .symbol {
+            color: red;
+        }
+
+        .space {
+            color: darkorchid;
+        }
+ /* 
+        .courier-prime-regular {
+            font-family: "Courier Prime", monospace !important;
+            font-weight: 400 !important;
+            font-style: normal !important;
+        } */
+
+        .courier-prime-bold {
+            font-family: "Courier Prime", monospace !important;
+            font-weight: 700 !important;
+            font-style: normal !important;
+        }
+
+        .teko-light {
+            font-family: "Teko", sans-serif;
+            font-optical-sizing: auto;
+            font-weight: 300;
+            font-style: normal;
+        }
+
+        .custom-tooltip {
+            --bs-tooltip-bg: var(--bd-violet-bg);
+            --bs-tooltip-color: var(--bs-white);
+        }
+
+        #toggleElement {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s, width 0.5s, height 0.5s, margin 0.5s;
+
+            /* EXPERIMENTAL */
+            /* position:absolute; */
+            opacity: 0;
+        }
+
+        #clearPass {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s, width 0.5s, height 0.5s, margin 0.5s;
+
+            /* EXPERIMENTAL */
+            /* position:absolute; */
+            opacity: 0;
+        }
+
+        .visible {
+            display: block !important;
+            opacity: 1 !important;
+
+            /* EXPERIMENTAL */
+            position: static;
+            /* opacity: 1; */
+            transition: opacity 1s linear;
+        }
+
+        .my-card {
+            transition: width 0.5s, height 0.5s, margin 0.5s;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .myCardTEST {
+            transition: width 1s, height 1s, margin 1s;
+            transition: transform 1s ease-in-out;
+        }
+
+        #coloredPassword {
+            color: var(--bs-body-color);
+            /* background-color: var(--bs-body-bg); */
+            border-color: #86b7fe;
+            outline: 0;
+            box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25);
+        }
+
+        .tooltip-link {
+            position: relative;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        .tooltip-content {
+            display: none;
+            position: absolute;
+            background-color: #333;
+            color: #fff;
+            padding: 5px;
+            border-radius: 5px;
+            z-index: 1000;
+            top: 20px;
+            left: 0;
+            white-space: nowrap;
+        }
+
+        .tooltip-link:hover .tooltip-content {
+            display: block;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container-md">
+        <div class="card shadow-lg" id="mainCard">
+            <div class="card-header Centered2Cols">
+                <div class="myCardTEST">
+                    <h1 class="card-title">Password Strength Checker</h1>
+                    <h6 class="card-subtitle mb-2 text-body-secondary">Enter your password, & check the strength</h6>
+                </div>
+
+                <div id="toggleElement">
+                    <div class="card border-info shadow shadow-lg text-info p-1 rounded-circle my-card teko-light"
+                        id="scoreCircle" style="width: 75px; height: 75px;">
+                        <div class="teko-light position-absolute top-50 start-50 translate-middle "
+                            style="font-size: 2.25rem;" id="finalScoreDisplay">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="">
+                    <div class="input-group">
+                        <input type="password" class="form-control text-center" placeholder="Enter your password"
+                            id="password">
+                            
+                        <button class="btn btn-outline-secondary" type="button" id="clearPass">
+                             <!-- style="opacity: 0;" -->
+                            <!-- <i class="bi bi-eye"></i> -->
+                            <i class="bi bi-eraser-fill"></i>
+                        </button>
+    
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <ul class="p-2 list-group list-group-flush">
+                <li class="list-group-item">
+                    <div class="Centered2Cols">
+                        <div id="strength" class="lead">
+                            Simple Password Strength: Empty
+                        </div>
+                        <div id="score" class="lead">
+                            Score:
+                        </div>
+                    </div>
+                    <div id="recommendation"></div>
+                </li>
+            </ul>
+
+            <div class="card-body">
+                <div class="Centered2Cols">
+                    <div id="zStrength" class="lead">
+                        Advanced Password Strength: Empty
+                    </div>
+                    <div id="zScore" class="lead">
+                        Score:
+                    </div>
+                </div>
+                <div id="zecommendation"></div>
+            </div>
+
+            <div class="card-footer ">
+
+                <div class="card-body" id="colorCon">
+                    <div class="input-group">
+                        <!--  teko-light-->
+                            <!-- user-select-all -->
+                        <div id="coloredPassword" style="background-color: #E9ECEF;" class="courier-prime-bold form-control user-select-none display-6" placeholder=""></div>
+                    </div>
+                </div>
+                <div class="px-3 pb-3 Centered2Cols" id="toggleHolder">
+                    <div class="lead">See Detailed Results</div>
+                    <button class="btn btn-outline-info" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseFooter" aria-expanded="false" aria-controls="collapseFooter">
+                        Toggle Details
+                    </button>
+                </div>
+                <div class="collapse mt-3" id="collapseFooter">
+                    <div class="mb-0">
+                        <div id="detailedResults" class="mx-2 font-monospace"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./zxcvbn.js">
+    </script>
+
+    <script>
+
+        const passwordInput = document.getElementById('password');
+        const simpleStrengthDisplay = document.getElementById('strength');
+        const simpleScoreDisplay = document.getElementById('score');
+        const recommendationDisplay = document.getElementById('recommendation');
+        const zStrengthDisplay = document.getElementById('zStrength');
+        const zScoreDisplay = document.getElementById('zScore');
+        const zRecommendationDisplay = document.getElementById('zecommendation');
+        const detailedResultsDisplay = document.getElementById('detailedResults');
+        const eleToggleHolder = document.getElementById('toggleHolder');
+        const fancyFontClassifiedDisplay = document.getElementById('colorCon');
+        const finalScoreDisplay = document.getElementById('finalScoreDisplay');
+        const thresholdPercent = 25;
+        let combinedScore = 0;          // combinedScore = 0;
+
+        let timeout = null;
+
+        passwordInput.addEventListener('keyup', function (e) {
+            clearTimeout(timeout);
+            timeout = setTimeout(function () {
+                checkPassword();
+            }, 1000);
+        });
+
+        function isCharacterRepeated(string, thresholdPercent) {
+            const cleanedString = string.replace(/\s+/g, '');
+
+            if (cleanedString.length === 0) return false;
+
+            const thresholdCount = (thresholdPercent / 100) * cleanedString.length;
+
+            const frequencyMap = {};
+
+            for (let char of cleanedString) {
+                if (frequencyMap[char]) {
+                    frequencyMap[char]++;
+                } else {
+                    frequencyMap[char] = 1;
+                }
+            }
+
+            for (let char in frequencyMap) {
+                if (frequencyMap[char] > thresholdCount) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // const thresholdPercent = 25;
+
+        function adjustFontSize() {
+            const passHolder = document.getElementById('coloredPassword');
+
+            if (!passHolder || passHolder.children.length === 0 || !passHolder.parentElement) return;
+
+            const maxWidth = passHolder.parentElement.clientWidth - 20; 
+
+            if (maxWidth <= 0) return; 
+
+            const minFontSize = 16; 
+            let computedFontSize = parseFloat(window.getComputedStyle(passHolder.children[0]).fontSize);
+
+            function setFontSize(fontSize) {
+                const children = passHolder.children;
+                for (let i = 0; i < children.length; i++) {
+                    children[i].style.fontSize = fontSize + 'px';
+                }
+            }
+
+            setFontSize(computedFontSize);
+
+            let isAdjusted = false;
+
+            void 0;
+
+            while (computedFontSize > minFontSize) {
+                setFontSize(computedFontSize);
+                if (passHolder.parentElement.clientHeight <= 65) {
+                    void 0;
+                    isAdjusted = true;
+                    break;
+                }
+
+                computedFontSize -= 1;
+            }
+
+            if (!isAdjusted) {
+                setFontSize(minFontSize);
+            }
+
+            void 0;
+
+        }
+
+        function applyStylesBasedOnValue(element, seconds) {
+            const color = passBreakingColor(seconds);
+            element.style.backgroundColor = `rgba(${color}, 0.15)`;
+            element.style.border = `1px solid rgba(${color}, 0.3)`;
+        }
+
+        
+        function passBreakingColor(seconds) {
+            let color;
+            // switch (seconds) {
+            //     case seconds <= 31622401:
+            //         color = '#ad1201';
+            //     break;
+            
+            //     case seconds <= 3162240009:
+            //         color = '#ffcb33';
+            //     break;
+            
+            //     default:
+            //         color = '#365E32';
+            //     break;
+            // }
+
+            if (seconds <= 31622401) {
+                color = '173, 18, 1';  // '#ad1201' in RGB
+            } else if (seconds <= 3162240009) {
+                color = '255, 203, 51';  // '#ffcb33' in RGB
+            } else {
+                color = '54, 94, 50';  // '#365E32' in RGB
+            }
+            return color;
+        }
+
+
+        function checkPassword() {
+            combinedScore = 0;
+            const isWhitespaceString = str => !str.replace(/\s/g, '').length
+
+            const password = passwordInput.value;
+
+            if (password=='') {
+                // document.getElementById('clearPass').addEventListener('click', function (e) {
+                const clearPass = document.getElementById('clearPass');
+
+                // clearPass
+                // clearPass.classList.add('visible');
+                clearPass.classList.remove('visible');
+                // return;
+            } else {
+                clearPass.classList.add('visible');
+            }
+
+            void 0;
+            void 0;
+            if (password == '' || !password || password.length == 0) {
+                passIsMT = true;
+                eleToggleHolder.hidden = true;
+                fancyFontClassifiedDisplay.hidden = true;
+            } else {
+                passIsMT = false;
+                eleToggleHolder.hidden = false;
+                fancyFontClassifiedDisplay.hidden = false;
+            }
+            const result = zxcvbn(password);
+
+            void 0
+            let strength = 0;
+            let suggestionsList = [];
+
+            //      // LUDS based Simple strength checker
+
+            void 0;
+
+            void 0;
+
+            if (!isWhitespaceString(password)) {
+                if ( (password.replace(/\s+/g, '')).length >= 8 && !isWhitespaceString(password)) {
+                    strength += 1;
+                    void 0;
+                    void 0;
+                    if (((password.length) - ((password.replace(/\s+/g, '')).length)) <= (50 / 100 * password.length)) {
+                        void 0;
+                        void 0;
+                        if (!isCharacterRepeated(password, 55)) {
+                            if (isCharacterRepeated(password, 50)) {
+                                void 0;
+                                strength += 1;
+                            } else {
+                                void 0;
+                                strength += Math.min(2, Math.floor((password.length - 8) / 4));
+                            }
+                            void 0;
+                        }
+                    } else {
+                        void 0;
+                        isSpaceAbove50 = true;
+                        if (!isCharacterRepeated(password, 55)) {
+                            void 0;
+                            void 0;
+                            void 0;
+                        }
+                        suggestionsList.push('Space shall not be 50% or more of your password');
+                    }
+                } else {
+                    suggestionsList.push('Password should be at least 8 characters long, excluding spaces');
+                }
+            } else {
+                suggestionsList.push('Password Shall not be empty or full of blank Space');
+            }
+
+            void 0;
+
+            // L
+            // Check for lowercase letters
+            if (password.match(/[a-z]+/)) {  
+                void 0;
+                if ((password.replace(/\s+/g, '')).length > 6) {
+                    strength++;
+                } else {
+                    strength += 0.5;
+                }
+            } else {
+                // suggestionsList.push('<div class="lowercase" style="display: contents;">Include at least one lowercase letter</div>');
+                suggestionsList.push('<div class="lowercase" style="display: contents; margin-bottom:2px">Include at <mark class="tmarklowercase">least one lowercase</mark> letter</div>');
+            }
+
+            // U
+            // Check for uppercase letters
+            if (password.match(/[A-Z]+/)) {  
+                void 0;
+                if ((password.replace(/\s+/g, '')).length > 6) {
+                    strength++;
+                } else {
+                    strength += 0.5;
+                }
+            } else {
+                // suggestionsList.push('<div class="lowercase" style="display: contents;">Include at <mark class="tmarklowercase">least one lowercase</mark> letter</div>');
+                // suggestionsList.push('<div class="uppercase" style="display: contents;">Include at least one uppercase letter</div>');
+                suggestionsList.push('<div class="uppercase" style="display: contents;">Include at <mark class="tmarkuppercase">least one uppercase</mark> letter</div>');
+            }
+
+            // D
+            // Check for numbers
+            if (password.match(/[0-9]+/)) {  
+                void 0;
+                if ((password.replace(/\s+/g, '')).length > 6) {
+                    strength++;
+                } else {
+                    strength += 0.5;
+                }
+            } else {
+                // suggestionsList.push('<div class="lowercase" style="display: contents;">Include at <mark class="tmarklowercase">least one lowercase</mark> letter</div>');
+                // suggestionsList.push('<div class="digit" style="display: contents;">Include at least one digit</div>');
+                suggestionsList.push('<div class="digit" style="display: contents;">Include at <mark class="tmarkdigit">least one digit</mark></div>');
+            }
+
+            // S
+            // Check for special characters
+            if (password.match(/[@$!%*?&#]+/)) {  
+                void 0;
+                if ((password.replace(/\s+/g, '')).length > 6) {
+                    strength++;
+                } else {
+                    strength += 0.5;
+                }
+            } else {
+                // suggestionsList.push('<div class="lowercase" style="display: contents;">Include at <mark class="tmarklowercase">least one lowercase</mark> letter</div>');
+                // suggestionsList.push('<div class="symbol" style="display: contents;">Include at least one special character (@, $, !, %, *, ?, & or #)</div>');
+                suggestionsList.push('<div class="symbol" style="display: contents;">Include at <mark class="tmarksymbol">least one special character (@, $, !, %, *, ?, & or #)</mark></div>');
+            }
+
+            void 0;
+            if (password.length >= 45 && !isWhitespaceString(password)) {
+                strength++;
+                void 0;
+                combinedScore += 2;
+                if (password.length >= 55 && !isWhitespaceString(password) && !isCharacterRepeated(password, 50)) {             //                if (password.length >= 55  &&  !isWhitespaceString(password) && !isCharacterRepeated(password, thresholdPercent)) {
+                    strength++;
+                    void 0;
+                    if (password.length >= 65 && !isWhitespaceString(password) && !isCharacterRepeated(password, 50)) {             //                    if (password.length >= 65  &&  !isWhitespaceString(password) && !isCharacterRepeated(password, thresholdPercent)) {
+                        strength++;
+                        void 0;
+                    }
+                }
+            }
+
+            void 0;
+
+            if ((password.replace(/\s+/g, '')).length > 5) {
+                if (isCharacterRepeated(password, thresholdPercent)) {
+                    if (isCharacterRepeated(password, 50)) {
+                        if (isCharacterRepeated(password, 95)) {
+                            suggestionsList.push(`Please Make sure that No single character is reppeated more than ${95} %`);
+                            strength--;
+                            strength--;
+                        } else {
+                            suggestionsList.push(`Please Make sure that No single character is reppeated more than ${50} %`);
+                            void 0;
+                        }
+                    }
+                    else {
+                        suggestionsList.push(`Make sure that No single character is reppeated more than ${thresholdPercent} %`);
+                    }
+                }
+            }
+
+            if (password.length < 20 || strength <= 3) {
+                suggestionsList.push('Please Try to add more characters and complexity');
+            }
+
+            // Cap the strength at 7
+            strength = Math.min(strength, 7);
+
+            let strengthText, strengthColor;
+            switch (true) {
+                case (strength == 0):
+                    strengthText = 'Empty';
+                    strengthColor = 'Black';
+                    break;
+                case (strength <= 2):
+                    strengthText = 'Weak';
+                    strengthColor = '#ad1201';
+                    break;
+                case (strength <= 4):
+                    strengthText = 'Medium';
+                    strengthColor = '#ffcb33';
+                    break;
+                case (strength <= 6):
+                    strengthText = 'Strong';
+                    strengthColor = '#81A263';
+                    break;
+                default:
+                    strengthText = 'Very Strong';
+                    strengthColor = '#365E32';
+            }
+
+            simpleStrengthDisplay.innerHTML = `Simple Password Strength: <strong style="font-weight: 700;">${strengthText}</strong>`;
+            simpleStrengthDisplay.style.color = strengthColor;
+            simpleScoreDisplay.innerHTML = `Score: <strong style="font-weight: 700;">${strength}</strong>/7`;
+            simpleScoreDisplay.style.color = strengthColor;
+
+            if (suggestionsList.length > 0) {
+                recommendationDisplay.innerHTML = 'Suggestions to improve your password:<br>' +
+                    suggestionsList.map(suggestion => `• ${suggestion}`).join('<br>');
+            } else {
+                recommendationDisplay.textContent = 'Great job! Your password is strong. Remember to use unique passwords for different accounts.';
+            }
+
+            //      // LUDS based Simple strength checker
+
+            //////////////            //////////////            //////////////            //////////////            //////////////            //////////////            //////////////
+
+            //      // ZXCV pass strength checker
+
+            // 0 # Too Guessable: risky password. (guesses < 10^3)
+            // 1 # Very Guessable: protection from throttled online attacks. (guesses < 10^6)
+            // 2 # Somewhat Guessable: protection from unthrottled online attacks. (guesses < 10^8)
+            // 3 # Safely Unguessable: moderate protection from offline slow-hash scenario. (guesses < 10^10)
+            // 4 # Very Unguessable: strong protection from offline slow-hash scenario. (guesses >= 10^10)
+
+            // Risky password (easy to guess, < 1,000 guesses)                 //  --  // Too Guessable: Easy to guess                  
+            // Weak protection (throttled online, < 1,000,000 guesses)         //  --  // Very Guessable: Weak protection                  
+            // Moderate protection (unthrottled online, < 100,000,000 guesses) //  --  // Somewhat Guessable: Moderate protection                  
+            // Good protection (offline slow-hash, < 10,000,000,000 guesses)   //  --  // Safely Unguessable: Good protection                    
+            // Strong protection (offline slow-hash, ≥ 10,000,000,000 guesses) //  --  // Very Unguessable: Strong protection                  
+       
+            // Display zStrength
+            let zStrengthText, zStrengthColor;
+            switch (result.score) {
+                case 0:
+                    if (result.password == "") {
+                        zStrengthText = 'Empty';
+                        zStrengthCap = ' ';
+                        zStrengthColor = 'Black';
+                        break;
+                    } else {
+                        zStrengthText = 'Too Guessable';
+                        zStrengthCap = 'Risky. Less Than 1,000 Guesses';
+                        zStrengthColor = '#ad1201';
+                        // zStrengthColor = 'red';
+                        break;
+                    }
+                case 1:
+                    zStrengthText = 'Very Guessable';
+                    zStrengthCap = 'Protection From Throttled Online Attacks';
+                    zStrengthColor = '#ad1201';
+                    // zStrengthColor = 'red';
+                    break;
+                case 2:
+                    zStrengthText = 'Somewhat Guessable';
+                    zStrengthCap = 'Protection From Unthrottled Online Attacks';
+                    zStrengthColor = '#ffcb33';
+                    // zStrengthColor = 'orange';
+                    break;
+                case 3:
+                    zStrengthText = 'Safely Unguessable';
+                    zStrengthCap = 'Moderate Protection From Offline Slow-Hash Scenario';
+                    zStrengthColor = '#81A263';
+                    // zStrengthColor = 'green';
+                    break;
+                case 4:
+                    zStrengthText = 'Very Unguessable';
+                    zStrengthCap = 'Strong Protection From Offline Slow-Hash Scenario';
+                    zStrengthColor = '#365E32';
+                    // zStrengthColor = 'darkgreen';
+                    break;
+            }
+
+            if (result.password == "") {
+                zStrengthDisplay.innerHTML = `Advanced Password Strength: <strong style="font-weight: 700;">${zStrengthText}</strong>`;
+            }
+            else {
+                zStrengthDisplay.innerHTML = `<strong style="font-weight: 700;">${zStrengthText}</strong> - ${zStrengthCap}`;
+            }
+            zScoreDisplay.innerHTML = `Score: <strong style="font-weight: 700;">${result.score}</strong>/4`;
+            zStrengthDisplay.style.color = zStrengthColor;
+            zScoreDisplay.style.color = zStrengthColor;
+
+
+            void 0;
+
+            void 0;
+
+
+            switch (true) {
+                case (result.crack_times_seconds.online_throttling_100_per_hour <= 31622401):
+                    safeColor = '#ad1201';
+                    break;
+                case (result.crack_times_seconds.online_throttling_100_per_hour <= 3162240009):
+                    safeColor = '#ffcb33';
+                    break;
+                default:
+                    safeColor = '#365E32';
+            }
+
+            void 0;
+
+            switch (true) {
+                case (result.crack_times_seconds.offline_fast_hashing_1e10_per_second <= 31622401):
+                    worstColor = '#ad1201';
+                    combinedScore *= 0.20;
+                    break;                                                      //476523360000 
+                case (result.crack_times_seconds.offline_fast_hashing_1e10_per_second <= 3162240009):
+                    worstColor = '#ffcb33';
+                    combinedScore += 2;
+                    break;
+                default:
+                    worstColor = '#365E32';
+                    combinedScore += 5;
+            }
+
+            let zRecommendationHTML = '';
+
+            // Display recommendations
+            if (result.feedback != '' || result.feedback) {
+                let zSuggestions = result.feedback.suggestions;
+                let zWarning = result.feedback.warning;
+
+                if (zSuggestions.length > 0 || zWarning) {
+                    zRecommendationHTML = 'Suggestions to improve your password:<br>';
+                    if (zWarning) {
+                        zRecommendationHTML += `•  <strong style="font-weight: 700; color:#ad1201 "> ${zWarning} </strong><br>`;
+                    }
+                    zRecommendationHTML += zSuggestions.map(suggestion => `• ${suggestion}`).join('<br>');
+                } else {
+                    if (result.crack_times_seconds.offline_fast_hashing_1e10_per_second <= 3162240009) {
+
+                        if (result.crack_times_seconds.offline_fast_hashing_1e10_per_second <= 473040000) {
+                            zRecommendationHTML += `•  <strong style="font-weight: 700; color:#ad1201 ">It is recomended to increase the complexity.</strong><br>`;
+                        } else {
+                            zRecommendationHTML += `•  <strong style="font-weight: 600; color:#ffcb33 ">It is recomended to increase the complexity.</strong><br>`;
+                        }
+                    } else {
+                        zRecommendationDisplay.textContent = 'Great job! Your password is strong. Remember to use unique passwords for different accounts.';
+                    }
+                }
+            }
+
+            zRecommendationDisplay.innerHTML = zRecommendationHTML;
+
+            void 0;
+
+            zRecommendationDisplay.innerHTML += `<div class="d-flex justify-content-around">` +
+                `<div>Time to crack (best case):<strong style="font-weight: 700; color: ${safeColor};"> ${result.crack_times_display.online_throttling_100_per_hour}</strong></div>` +
+                `<div>Time to crack (worst case):<strong style="font-weight: 700; color: ${worstColor};"> ${result.crack_times_display.offline_fast_hashing_1e10_per_second}</strong></div>` +
+                `</div>`;
+
+            // ad1201
+            // ffcb33
+            // 81A263
+            // 365E32
+
+            //			Minute	Hour	Day		Week	Month	Year		Decade		Century
+            //			1		1		24		7		31		366			10			100
+            //								
+            //	INSECS	60		3600	86400	604800	2678400	31622400	316224000	3162240000
+
+
+        // background-color: rgba(var(), 0.15);
+        // border: 1px solid rgba(var(), 0.3);
+// data-bs-title="Estimated Guesses Needed To Crack Password"
+// data-bs-title="Order Of Magnitude Of Guesses"
+// data-bs-title="Online Attack On A Service That Ratelimits Password Auth Attempts."
+// data-bs-title="Online Attack On A Service That Doesn't Ratelimit, Or Where An Attacker Has Outsmarted Ratelimiting."
+// data-bs-title="Offline Attack. Assumes Multiple Attackers, Proper User-Unique Salting, And A Slow Hash Function W/ Moderate Work Factor, Such As Bcrypt, Scrypt, Pbkdf2."
+// data-bs-title="Offline Attack With User-Unique Salting But A Fast Hash Function Like Sha-1, Sha-256 Or Md5. A Wide Range Of Reasonable Numbers Anywhere From One Billion - One Trillion Guesses Per Second, Depending On Number Of Cores And Machines. Ballparking At 10b/Sec."
+
+
+           let detailedResults = `
+                <div class="Centered2Cols" style="display: flex" >
+                    <div>
+                        <a class="tooltip-link"   href="#" data-bs-toggle="tooltip" >
+                            <strong>Guesses</strong>: ${result.guesses}
+                            <span class="tooltip-content pe-none">Estimated Guesses Needed To Crack Password</span>
+                        </a>
+                    </div>
+
+                    <div>
+                        <a class="tooltip-link"   href="#" data-bs-toggle="tooltip" >
+                            <strong>Guesses Log10</strong>: ${result.guesses_log10}
+                            <span class="tooltip-content pe-none">Order Of Magnitude Of Guesses</span>
+                        </a>
+                    </div>
+                </div>
+
+           <ul class="list-unstyled">
+                <li class="test-row">
+                    <div class="row mb-1 mx-4 p-1" id="color_row_online_throttling_100_per_hour">
+                        <div class="col-sm-12 col-md-6">
+                            <a class="tooltip-link"   href="#" data-bs-toggle="tooltip" >
+                                Online Throttling (100 per hour):
+                                <span class="tooltip-content pe-none">Online Attack On A Service That Ratelimits Password Auth Attempts</span>
+                            </a>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            ${result.crack_times_seconds.online_throttling_100_per_hour} seconds
+                        </div>
+                        <div class="col-md-2 col-sm-6">
+                            ${result.crack_times_display.online_throttling_100_per_hour}
+                        </div>
+                    </div>
+                </li>
+
+                <li class="test-row">
+                    <div class="row mb-1 mx-4 p-1" id="color_row_online_no_throttling_10_per_second">
+                        <div class="col-sm-12 col-md-6">
+                            <a class="tooltip-link"   href="#" data-bs-toggle="tooltip" >
+                                Online No Throttling (10 per second):
+                                <span class="tooltip-content pe-none">Online Attack On A Service That Doesn't Ratelimit, Or Where An Attacker<br>Has Outsmarted Ratelimiting</span>
+                            </a>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            ${result.crack_times_seconds.online_no_throttling_10_per_second} seconds
+                        </div>
+                        <div class="col-md-2 col-sm-6">
+                            ${result.crack_times_display.online_no_throttling_10_per_second}
+                        </div>
+                    </div>
+                </li>
+
+                <li class="test-row">
+                    <div class="row mb-1 mx-4 p-1" id="color_row_offline_slow_hashing_1e4_per_second">
+                        <div class="col-sm-12 col-md-6">
+                            <a class="tooltip-link"   href="#" data-bs-toggle="tooltip" >
+                                Offline Slow Hashing (1e4 per second):
+                                <span class="tooltip-content pe-none">Offline Attack. Assumes Multiple Attackers, Proper User-Unique Salting,<br>And A Slow Hash Function W/ Moderate Work Factor, Such As Bcrypt, Scrypt, Pbkdf2</span>
+                            </a>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            ${result.crack_times_seconds.offline_slow_hashing_1e4_per_second} seconds
+                        </div>
+                        <div class="col-md-2 col-sm-6">
+                            ${result.crack_times_display.offline_slow_hashing_1e4_per_second}
+                        </div>
+                    </div>
+                </li>
+
+                <li class="test-row">
+                    <div class="row mb-1 mx-4 p-1" id="color_row_offline_fast_hashing_1e10_per_second">
+                        <div class="col-sm-12 col-md-6">
+                            <a class="tooltip-link"   href="#" data-bs-toggle="tooltip" >
+                                Offline Fast Hashing (1e10 per second):
+                                <span class="tooltip-content pe-none">Offline Attack With User-Unique Salting But A Fast Hash Function Like Sha-1,<br>Sha-256 Or Md5. A Wide Range Of Reasonable Numbers Anywhere From One Billion<br>One Trillion Guesses Per Second, Depending On Number Of Cores And Machines.<br>Ballparking At 10b/Sec</span>
+                            </a>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            ${result.crack_times_seconds.offline_fast_hashing_1e10_per_second} seconds
+                        </div>
+                        <div class="col-md-2 col-sm-6">
+                            ${result.crack_times_display.offline_fast_hashing_1e10_per_second}
+                        </div>
+                    </div>
+                </li>
+            </ul>
+
+
+
+            <strong>Score</strong>: ${result.score}
+            <br>
+            <strong>Patterns:</strong>
+            `;
+
+
+// <ul>
+//     <li>
+//         <div class="Centered2Cols" style="display: flex">
+//             <a href="#" data-bs-toggle="tooltip"
+//                 data-bs-title="Online Attack On A Service That Ratelimits Password Auth Attempts.">Online Throttling
+//                 (100 per hour):</a>
+//             <div>${result.crack_times_seconds.online_throttling_100_per_hour} seconds</div>
+//             <div>${result.crack_times_display.online_throttling_100_per_hour}
+//             </div>
+//         </div>
+//     </li>
+
+//     <li>
+//         <div class="Centered2Cols" style="display: flex">
+//             <a href="#" data-bs-toggle="tooltip"
+//                 data-bs-title="Online Attack On A Service That Doesn't Ratelimit, Or Where An Attacker Has Outsmarted Ratelimiting.">Online No Throttling
+//                 (10 per second):</a>
+//             <div>${result.crack_times_seconds.online_no_throttling_10_per_second}   seconds</div>
+//             <div>${result.crack_times_display.online_no_throttling_10_per_second}
+//             </div>
+//         </div>
+//     </li>
+
+//     <li>
+//         <div class="Centered2Cols" style="display: flex">
+//             <a href="#" data-bs-toggle="tooltip"
+//                 data-bs-title="Offline Attack. Assumes Multiple Attackers, Proper User-Unique Salting, And A Slow Hash Function W/ Moderate Work Factor, Such As Bcrypt, Scrypt, Pbkdf2.">Offline Slow Hashing
+//                 (1e4 per second):</a>
+//             <div>${Math.round((result.crack_times_seconds.offline_slow_hashing_1e4_per_second + Number.EPSILON) * 100) / 100} seconds</div>
+//             <div>${result.crack_times_display.offline_slow_hashing_1e4_per_second}
+//             </div>
+//         </div>
+//     </li>
+
+
+//     <li>
+//         <div class="Centered2Cols" style="display: flex">
+//             <a href="#" data-bs-toggle="tooltip"
+//                 data-bs-title="Offline Attack With User-Unique Salting But A Fast Hash Function Like Sha-1, Sha-256 Or Md5. A Wide Range Of Reasonable Numbers Anywhere From One Billion - One Trillion Guesses Per Second, Depending On Number Of Cores And Machines. Ballparking At 10b/Sec.">Offline Fast Hashing
+//                 (1e10 per second):</a>
+//             <div>${result.crack_times_seconds.offline_fast_hashing_1e10_per_second} seconds</div>
+//             <div>${result.crack_times_display.offline_fast_hashing_1e10_per_second}
+//             </div>
+//         </div>
+//     </li>
+// </ul>
+//     <div class="Centered2Cols" style="display: flex" >
+//         <div>
+//             <a href="#" data-bs-toggle="tooltip" data-bs-title="Dictionary Of 'Back-Of-The-Envelope' Crack Time Estimations, (In Seconds), Based On A Few Scenarios">
+//                 <strong>Crack Times (Seconds):</strong>
+//             </a>
+//             <ul>
+//                 <a href="#" data-bs-toggle="tooltip" data-bs-title="Online Attack On A Service That Ratelimits Password Auth Attempts.">        <li>Online Throttling (100 per hour): ${result.crack_times_seconds.online_throttling_100_per_hour}</li>     </a>
+//                 <a href="#" data-bs-toggle="tooltip" data-bs-title="Online Attack On A Service That Doesn't Ratelimit, Or Where An Attacker Has Outsmarted Ratelimiting.">      <li>Online No Throttling (10 per second): ${result.crack_times_seconds.online_no_throttling_10_per_second}</li>     </a>
+//                 <a href="#" data-bs-toggle="tooltip" data-bs-title="Offline Attack. Assumes Multiple Attackers, Proper User-Unique Salting, And A Slow Hash Function W/ Moderate Work Factor, Such As Bcrypt, Scrypt, Pbkdf2.">     <li>Offline Slow Hashing (1e4 per second): ${result.crack_times_seconds.offline_slow_hashing_1e4_per_second}</li>       </a>
+//                 <a href="#" data-bs-toggle="tooltip" data-bs-title="Offline Attack With User-Unique Salting But A Fast Hash Function Like Sha-1, Sha-256 Or Md5. A Wide Range Of Reasonable Numbers Anywhere From One Billion - One Trillion Guesses Per Second, Depending On Number Of Cores And Machines. Ballparking At 10b/Sec.">       <li>Offline Fast Hashing (1e10 per second): ${result.crack_times_seconds.offline_fast_hashing_1e10_per_second}</li>     </a>
+//             </ul>
+//         </div>
+
+//         <div>
+//             <strong>Crack Times (Display):</strong>
+//             <ul>
+//                 <a href="#" data-bs-toggle="tooltip" data-bs-title="Online Attack On A Service That Ratelimits Password Auth Attempts.">            <li>Online Throttling (100 per hour): ${result.crack_times_display.online_throttling_100_per_hour}</li> </a>
+//                 <a href="#" data-bs-toggle="tooltip" data-bs-title="Online Attack On A Service That Doesn't Ratelimit, Or Where An Attacker Has Outsmarted Ratelimiting.">          <li>Online No Throttling (10 per second): ${result.crack_times_display.online_no_throttling_10_per_second}</li> </a>
+//                 <a href="#" data-bs-toggle="tooltip" data-bs-title="Offline Attack. Assumes Multiple Attackers, Proper User-Unique Salting, And A Slow Hash Function W/ Moderate Work Factor, Such As Bcrypt, Scrypt, Pbkdf2.">         <li>Offline Slow Hashing (1e4 per second): ${result.crack_times_display.offline_slow_hashing_1e4_per_second}</li> </a>
+//                 <a href="#" data-bs-toggle="tooltip" data-bs-title="Offline Attack With User-Unique Salting But A Fast Hash Function Like Sha-1, Sha-256 Or Md5. A Wide Range Of Reasonable Numbers Anywhere From One Billion - One Trillion Guesses Per Second, Depending On Number Of Cores And Machines. Ballparking At 10b/Sec.">           <li>Offline Fast Hashing (1e10 per second): ${result.crack_times_display.offline_fast_hashing_1e10_per_second}</li> </a>
+//             </ul>
+//         </div>
+//     </div>
+
+
+            result.sequence.forEach(seq => {
+                detailedResults += `
+                    <ul>
+                        <li><strong>Pattern</strong>: ${seq.pattern}</li>
+                        <li><strong>Token</strong>: ${seq.token}</li>
+                        <li><strong>Start Index (i)</strong>: ${seq.i}</li>
+                        <li><strong>End Index (j)</strong>: ${seq.j}</li>
+                        <li><strong>Guesses</strong>: ${seq.guesses}</li>
+                        <li><strong>Guesses Log10</strong>: ${seq.guesses_log10}</li>
+                `;
+
+                if (seq.pattern === 'sequence') {
+                    detailedResults += `
+                        <li><strong>Sequence Name</strong>: ${seq.sequence_name}</li>
+                        <li><strong>Sequence Space</strong>: ${seq.sequence_space}</li>
+                        <li><strong>Ascending</strong>: ${seq.ascending}</li>
+                    `;
+                } else if (seq.pattern === 'dictionary') {
+                    detailedResults += `
+                        <li><strong>Matched Word</strong>: ${seq.matched_word}</li>
+                        <li><strong>Rank</strong>: ${seq.rank}</li>
+                        <li><strong>Dictionary Name</strong>: ${seq.dictionary_name}</li>
+                        <li><strong>Reversed</strong>: ${seq.reversed}</li>
+                        <li><strong>Leetspeak</strong>: ${seq.l33t}</li>
+                        <li><strong>Base Guesses</strong>: ${seq.base_guesses}</li>
+                        <li><strong>Uppercase Variations</strong>: ${seq.uppercase_variations}</li>
+                        <li><strong>Leetspeak Variations</strong>: ${seq.l33t_variations}</li>
+                    `;
+                }
+
+                detailedResults += '</ul>';
+            });
+
+
+            
+            detailedResultsDisplay.innerHTML = detailedResults;
+
+            //      // ZXCV pass strength checker
+
+
+
+
+            //////////////////////////////////////////////////////  trying to apply color and style to cells with Password Cracking Time 
+            // const onlineThrottlingElement1 = document.querySelector('#onlineThrottling1');
+            const online_throttling_100_per_hour_RowElement = document.querySelector('#color_row_online_throttling_100_per_hour');
+            const online_no_throttling_10_per_second_RowElement = document.querySelector('#color_row_online_no_throttling_10_per_second');
+            const offline_slow_hashing_1e4_per_second_RowElement = document.querySelector('#color_row_offline_slow_hashing_1e4_per_second');
+            const offline_fast_hashing_1e10_per_second_RowElement = document.querySelector('#color_row_offline_fast_hashing_1e10_per_second');
+
+            // color_row_online_throttling_100_per_hour
+            // color_row_online_no_throttling_10_per_second
+            // color_row_offline_slow_hashing_1e4_per_second
+            // color_row_offline_fast_hashing_1e10_per_second
+
+            if (online_throttling_100_per_hour_RowElement && online_throttling_100_per_hour_RowElement!==null )        {  void 0 ;  applyStylesBasedOnValue(  online_throttling_100_per_hour_RowElement  ,  result.crack_times_seconds.online_throttling_100_per_hour ) ;  }
+            if (online_no_throttling_10_per_second_RowElement && online_no_throttling_10_per_second_RowElement!==null )    {  void 0 ;  applyStylesBasedOnValue(  online_no_throttling_10_per_second_RowElement  ,  result.crack_times_seconds.online_no_throttling_10_per_second ) ;  }
+            if (offline_slow_hashing_1e4_per_second_RowElement && offline_slow_hashing_1e4_per_second_RowElement!==null )   {  void 0 ;  applyStylesBasedOnValue(  offline_slow_hashing_1e4_per_second_RowElement  ,  result.crack_times_seconds.offline_slow_hashing_1e4_per_second ) ;  }
+            if (offline_fast_hashing_1e10_per_second_RowElement && offline_fast_hashing_1e10_per_second_RowElement!==null )  {  void 0 ;  applyStylesBasedOnValue(  offline_fast_hashing_1e10_per_second_RowElement  ,  result.crack_times_seconds.offline_fast_hashing_1e10_per_second ) ;  }
+            //////////////////////////////////////////////////////  trying to apply color and style to cells with Password Cracking Time 
+
+
+
+            //////////////////////////////////////////////////////  COLOR FANCY PSS
+            const coloredPassword = result.password;
+            const coloredPasswordDiv = document.getElementById('coloredPassword');
+
+            if (coloredPasswordDiv) {
+                coloredPasswordDiv.innerHTML = '';
+                
+                for (let char of coloredPassword) {
+                    const span = document.createElement('span');
+                    if (/[a-z]/.test(char)) {
+                        span.className = 'lowercase xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
+                    } else if (/[A-Z]/.test(char)) {
+                        span.className = 'uppercase xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
+                    } else if (/[0-9]/.test(char)) {
+                        span.className = 'digit xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
+                    } else {
+                        span.className = 'symbol xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
+                        if (char == ' ') {
+                            void 0;
+                            char = '_';
+                            span.className = 'space xMarTiny noLeadBoldText display-6 courier-prime-bold';            //lead
+                        }
+                    }
+                    span.textContent = char;
+                    coloredPasswordDiv.appendChild(span);
+                }
+                adjustFontSize();
+            }
+            //////////////////////////////////////////////////////  COLOR FANCY PSS
+
+            if (passIsMT) {
+                HideRES();
+                adjustFontSize();
+                // checkPassword();
+                zRecommendationDisplay.innerHTML = ''
+                recommendationDisplay.innerHTML = ''
+                detailedResultsDisplay.innerHTML = ''
+                // eleToggleHolder.style.display = "none";
+                eleToggleHolder.hidden = true;
+                fancyFontClassifiedDisplay.hidden = true;
+            } else {
+                displayFinalResults(strength, result, combinedScore);
+            }
+
+            // Initialize tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+
+            const infoDis = document.getElementsByClassName("font-monospace");
+
+            if (infoDis.length > 0) {
+                for (let i = 0; i < infoDis.length; i++) {
+                    // console.log('rand 0');
+                    infoDis[i].classList.add("courier-prime-bold");
+                }
+            }
+
+            var passHolder = document.getElementById("coloredPassword");
+
+            if (passHolder) {
+                passHolder.addEventListener("click", (e) => {
+                    navigator.clipboard.writeText(password);
+                });
+            }
+        }
+
+
+        function displayFinalResults(strength, result, combinedScore) {
+            const grandTotal = strength + result.score; 
+            
+            void 0;
+            void 0;
+            void 0;
+            void 0;
+
+            ShowRES();
+
+            let finalScore = calculateFinalScore(strength, result); 
+            applyBootstrapClass(finalScore);
+
+            if (finalScore<12) {
+                finalScoreDisplay.textContent = `${finalScore.toFixed(3)}`;
+                setTimeout(function () {
+
+                    finalScoreDisplay.innerHTML = `${finalScore.toFixed(1)}<span style="font-size: 1.75rem" class="align-middle">/12</span>`;
+
+                }, 1000);
+            } else {
+                finalScoreDisplay.innerHTML = `<span style="font-size: 3.75rem" class="align-middle">${finalScore.toFixed(0)}</span><span style="font-size: 1.75rem" class="align-middle">/12</span>`;
+            }
+
+            void 0;
+
+            void 0;
+        }
+
+        function calculateFinalScore(strength, result) {
+            let finalScore = strength + result.score;
+            void 0;
+
+            xtemp = 0;
+            punishment = 0;
+
+            if ((result.password.replace(/\s+/g, '')).length > 5) {
+                if (isCharacterRepeated(result.password, 55)) {
+                    punishment += 0.5;
+                    void 0;
+                }
+
+                if (isCharacterRepeated(result.password, 95)) {
+                    punishment += 0.75;
+                    void 0;
+                }
+            }
+
+            if (result.crack_times_seconds.online_throttling_100_per_hour < 5270400) {
+                punishment += 0.80;
+            }
+            if (result.crack_times_seconds.online_no_throttling_10_per_second < 31622401) {
+                punishment += 0.75;
+            }
+
+            if (result.crack_times_seconds.offline_fast_hashing_1e10_per_second < 500) {
+                punishment += 1.5;
+            } else if (result.crack_times_seconds.offline_fast_hashing_1e10_per_second < 5356800) {
+                punishment += 0.75;
+            } else if (result.crack_times_seconds.offline_fast_hashing_1e10_per_second < 473040000) {
+                punishment += 0.5;
+            } else {
+                if (result.score == 4 && (result.crack_times_display.offline_fast_hashing_1e10_per_second === "centuries" || result.crack_times_seconds.offline_fast_hashing_1e10_per_second > 473040000)) {
+                    if (result.crack_times_seconds.offline_fast_hashing_1e10_per_second > 3153600099 || result.crack_times_display.offline_fast_hashing_1e10_per_second === "centuries") {
+                        if (strength <= 4) {
+                            xtemp = 0.65;
+                        } else if (strength == 5) {
+                            xtemp = 0.75;
+                        } else if (strength == 6) {
+                            xtemp = 0.85;
+                        } else if (strength == 7) {
+                            xtemp = 1;
+                        }
+                    } else {
+                        if (strength <= 5) {
+                            xtemp = 0.15;
+                        } else if (strength == 6) {
+                            xtemp = 0.25;
+                        } else if (strength == 7) {
+                            xtemp = 0.35;
+                        }
+                    }
+                    void 0;
+                }
+            }
+
+            void 0;
+
+            finalScore -= punishment;
+            finalScore += (xtemp);
+
+            if (finalScore && finalScore < 0) {
+                finalScore = 0;
+            }
+
+            if (finalScore && finalScore > 12) {
+                void 0
+                finalScore = 12;
+            }
+
+            void 0;
+            return finalScore;
+        }
+
+        function applyBootstrapClass(finalScore) {
+            const scoreCircle = document.getElementById('scoreCircle');
+
+            const coloredPasswordDiv = document.getElementById('coloredPassword');
+            
+            scoreCircle.classList.remove(
+                'border-success', 'text-success',
+                'border-warning', 'text-warning',
+                'border-danger', 'text-danger',
+                'border-info', 'text-info',
+            );
+
+            if (finalScore >= 11.5) {
+                scoreCircle.classList.add('border-success', 'text-success');
+                cpdBdC = '#198754';
+                cpdBxShadow = 'rgb(25, 135, 84, .55)';
+            } else if (finalScore >= 8) {
+                scoreCircle.classList.add('border-warning', 'text-warning');
+                cpdBdC = '#ffb007';
+                cpdBxShadow = 'rgb(255, 193, 7, .55)';
+            } else {
+                scoreCircle.classList.add('border-danger', 'text-danger');
+                cpdBdC = '#dc3545';
+                cpdBxShadow = 'rgb(220, 56, 72, .55)';
+            }
+            if (coloredPasswordDiv) {
+                coloredPassword.style.borderColor = cpdBdC;
+                coloredPassword.style.outline = '0';
+                coloredPassword.style.boxShadow = '0 0 0 .25rem '+ cpdBxShadow +'';
+            }
+        }
+
+        function HideRES() {
+            const element = document.getElementById('toggleElement');
+            element.classList.remove('visible');
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 500); 
+        }
+
+        function ShowRES() {
+            const element = document.getElementById('toggleElement');
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.classList.add('visible');
+            }, 10);
+        }
+
+        function ToggleShowHideRES() {
+            const element = document.getElementById('toggleElement');
+            if (element.style.display === 'none' || element.style.display === '') {
+                element.style.display = 'block';
+                setTimeout(() => {
+                    element.classList.add('visible');
+                }, 10);
+            } else {
+                element.classList.remove('visible');
+                setTimeout(() => {
+                    element.style.display = 'none';
+                }, 500);
+            }
+        }
+
+        document.getElementById('clearPass').addEventListener('click', function (e) {
+            const passwordInput = document.getElementById('password');
+            // passwordInput.value = '';
+
+            passwordInput.value = '';
+            passwordInput.classList.remove('visible');  // DO OPPOSITIE
+
+            checkPassword();
+            // if ( passwordInput.value == '' ) {
+            // }
+
+            // visible
+            // const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            // passwordInput.setAttribute('type', type);
+            // this.innerHTML = type === 'password' ? '<i class="bi bi-eye-fill"></i>' : '<i class="bi bi-eye-slash-fill"></i>';
+        });
+        // <i class="bi bi-eraser-fill"></i>
+
+
+        document.getElementById('togglePassword').addEventListener('click', function (e) {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.innerHTML = type === 'password' ? '<i class="bi bi-eye-fill"></i>' : '<i class="bi bi-eye-slash-fill"></i>';
+        });
+        
+        window.addEventListener('resize', adjustFontSize);
+
+        document.getElementById('collapseFooter').addEventListener('show.bs.collapse', function () {
+            adjustFontSize();
+            setTimeout(() => {
+                adjustFontSize();
+                setTimeout(() => {
+                    adjustFontSize();
+                }, 2000);           
+            }, 300);           
+            void 0;
+        });
+
+        document.getElementById('collapseFooter').addEventListener('hide.bs.collapse', function () {
+            adjustFontSize();
+
+            setTimeout(() => {
+                adjustFontSize();
+                setTimeout(() => {
+                    adjustFontSize();
+                }, 2000); 
+            }, 300); 
+            void 0;
+        });
+
+        checkPassword();
+    </script>
+</body>
+
+</html>
